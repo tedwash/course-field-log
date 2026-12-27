@@ -1,9 +1,12 @@
 # Course field log
 
-A phone page for logging what's on a golf course: signs, benches, trees, green slopes and cart paths, placed on a map of each hole.
+A phone site for logging what's on a golf course (signs, benches, trees, green slopes, cart paths) on a map of each hole, and for walking the course in 3D. At the course, "Me" in the 3D view follows your position.
 Entries stay on the phone until you save the file. Nothing is sent anywhere.
 
-- Map data © OpenStreetMap contributors, available under the [Open Database License](https://www.openstreetmap.org/copyright)
-- Green slopes and trees from USGS 3D Elevation Program lidar, 2020
+Each course is one folder. The front page lists them.
 
-Unofficial; not affiliated with the course.
+- Map data © OpenStreetMap contributors, available under the [Open Database License](https://www.openstreetmap.org/copyright)
+- Terrain, green slopes, trees and roofs from USGS 3D Elevation Program lidar
+- 3D drawing by [three.js](https://threejs.org) (MIT)
+
+Unofficial; not affiliated with any course.
