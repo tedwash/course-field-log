@@ -4,6 +4,6 @@ A phone page for logging what's on a golf course: signs, benches, trees, green s
 Entries stay on the phone until you save the file. Nothing is sent anywhere.
 
 - Map data © OpenStreetMap contributors, available under the [Open Database License](https://www.openstreetmap.org/copyright)
-- Green slopes from USGS 3D Elevation Program lidar, 2020
+- Green slopes and trees from USGS 3D Elevation Program lidar, 2020
 
 Unofficial; not affiliated with the course.
