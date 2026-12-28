@@ -43,7 +43,7 @@ input[type=range]{width:100%;height:44px;accent-color:#17603a;margin:0}small{dis
 <small>Map data © OpenStreetMap contributors, ODbL. Terrain, trees and roofs from USGS lidar.</small></div>
 <div id="wait"><h2>Building the course</h2><p id="prog">Loading terrain and trees</p></div>
 <script src="three.min.js"></script>
-<script src="data.js?v=18fca021c1"></script>
+<script src="data.js?v=27a376bd6e"></script>
 <script>
 {
 const $=i=>document.getElementById(i),fail=t=>{$('prog').textContent=t};
@@ -180,7 +180,7 @@ function frame(t){requestAnimationFrame(frame);if(document.hidden){t0=t;return}c
  if(t-lt>150){lt=t;const v=log(max(1.7,P.alt)/1.7)/log(700/1.7),b=$('lift').clientHeight-44;$('bead').style.top=b*(1-v)+'px';const g=D.pins[hole],yd=Math.round(hypot(g[0]-P.x,g[1]-P.y)*1.0936);$('tall').textContent=`${Math.round(P.alt*3.281)} ft up · ${yd} yd to pin`;$('lift').setAttribute('aria-valuenow',Math.round(v*100));$('lift').setAttribute('aria-valuetext',Math.round(P.alt*3.281)+' feet up')}
  R.render(sc,cam);if(++frames>20&&dpr>1){slow=slow*.95+dt*.05;if(frames>90&&slow>.034){dpr=max(1,dpr-.5);R.setPixelRatio(dpr);W=0;frames=0}}}
 const start=()=>{try{hole=min(nH,max(1,+localStorage.getItem('scene-'+D.course)||1))}catch{}const q=/^#h(\d+)(?:_(-?[\d.]+)_(-?[\d.]+))?$/.exec(location.hash);if(q&&D.holes[q[1]])hole=+q[1];label();Object.assign(P,at.tee());if(q?.[2]&&max(abs(q[2]),abs(q[3]))<H-5){P.x=+q[2];P.y=+q[3];const g=D.pins[hole];P.a=atan2(g[1]-P.y,g[0]-P.x)}eye();$('wait').hidden=true;tools();say(canGps?'Drag to look, use the circle to move. At the course, tap Me to drop in where you stand.':'Drag to look, use the circle to move, double-tap to go somewhere.',7000);requestAnimationFrame(t=>{t0=t;frame(t)})};
-const im=new Image();im.onload=()=>{tex.image=im;tex.needsUpdate=true;start()};im.onerror=()=>fail('The ground picture did not load. Reload to try again.');im.src='ground.webp?v=18fca021c1';
+const im=new Image();im.onload=()=>{tex.image=im;tex.needsUpdate=true;start()};im.onerror=()=>fail('The ground picture did not load. Reload to try again.');im.src='ground.webp?v=27a376bd6e';
 };
 setTimeout(boot,30);
 }
