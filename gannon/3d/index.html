@@ -108,6 +108,33 @@ let last=[1e9,1e9,0];function plant(force){const h=P.z;if(!force&&hypot(P.x-last
 {const pole=new T.CylinderGeometry(.03,.03,2.4,6),w=new T.MeshBasicMaterial({color:0xf5f2e6}),f=new T.MeshBasicMaterial({color:0xd0301d,side:T.DoubleSide}),fg=new T.PlaneGeometry(.75,.45),cup=new T.CircleGeometry(.08,16),bk=new T.MeshBasicMaterial({color:0x111111,polygonOffset:true,polygonOffsetFactor:-2});
  for(const[x,y]of Object.values(D.pins)){const z=gz(x,y),a=new T.Mesh(pole,w),b=new T.Mesh(fg,f),c=new T.Mesh(cup,bk);a.position.copy(V3(x,y,z+1.2));b.position.copy(V3(x+.39,y,z+2.15));c.rotation.x=-PI/2;c.position.copy(V3(x,y,z+.03));sc.add(a,b,c)}}
 
+// Simple stand-in shapes for placed items, used by the editor and the walking page. Kinds: width, depth, height in metres, and simple stand-in shapes [w,h,d,x,y,z,colour,round]; the front faces -z
+const Shapes=kinds=>{const WD=0x9a6b43,GN=0x24583a,DK2=0x33383a,WH=0xf3f0e6,GR=0x9a9d98;
+const KIND={
+ sign:{b:[[.08,1.3,.08,-.35,.65,0,WD],[.08,1.3,.08,.35,.65,0,WD],[.9,.6,.05,0,.95,-.05,GN],[.76,.46,.02,0,.95,-.085,WH]]},
+ washer:{b:[[.07,.9,.07,0,.45,0,DK2,1],[.24,.34,.24,0,.95,0,GN,1],[.06,.08,.06,0,1.16,0,WH,1],[.2,.26,.02,0,.62,-.06,WH]]},
+ bench:{b:[[1.6,.06,.42,0,.45,-.04,WD],[1.6,.34,.05,0,.7,.2,WD],[.07,.45,.4,-.65,.22,-.02,DK2],[.07,.45,.4,.65,.22,-.02,DK2]]},
+ trash:{b:[[.56,.85,.56,0,.43,0,WD,1],[.62,.12,.62,0,.91,0,DK2,1]]},
+ cooler:{b:[[.5,.6,.5,0,.3,0,WD],[.4,.55,.4,0,.88,0,0xe0702a,1],[.42,.06,.42,0,1.18,0,WH,1],[.05,.05,.1,0,.68,-.23,WH]]},
+ yard:{b:[[.12,.9,.12,0,.45,0,WH],[.14,.18,.14,0,.7,0,0xc62f1d]]},
+ rake:{b:[[.035,.035,1.7,0,.04,.05,WD],[.6,.06,.05,0,.05,-.82,DK2]]},
+ bollard:{b:[[.13,.9,.13,0,.45,0,WD,1]]},
+ bell:{b:[[.1,1.8,.1,0,.9,.1,WD],[.24,.24,.24,0,1.5,-.12,0xc79a35,1]]},
+ other:{b:null}};
+for(const k in kinds){(KIND[k]??={b:null}).n=kinds[k].name;KIND[k].s=kinds[k].size}
+const mat=new T.MeshLambertMaterial({vertexColors:true}),boxes=(k,s)=>{const l=KIND[k]?.b||[[s[0],s[2],s[1],0,s[2]/2,0,0xb9a98a],[s[0]*.6,.04,.04,0,s[2]*.9,-s[1]/2-.02,0xc62f1d]],p=[],n=[],c=[];
+ for(const[w,h,d,x,y,z,col,r]of l){const g=(r?new T.CylinderGeometry(w/2,w/2,h,14):new T.BoxGeometry(w,h,d)).toNonIndexed(),q=new T.Color(col);g.translate(x,y,z);p.push(...g.attributes.position.array);n.push(...g.attributes.normal.array);for(let i=0;i<g.attributes.position.count;i++)c.push(q.r,q.g,q.b)}
+ const g=new T.BufferGeometry();for(const[k,v]of[['position',p],['normal',n],['color',c]])g.setAttribute(k,new T.Float32BufferAttribute(v,3));return g};
+return{KIND,mat,boxes}};
+
+// On the walking page: placed items and the edits kept on this phone, just to look at. Editing happens on the Edit page.
+{const X={"kinds": {"sign": {"name": "Tee sign", "size": [0.9, 0.15, 1.3]}, "washer": {"name": "Ball washer", "size": [0.35, 0.35, 1.15]}, "bench": {"name": "Bench", "size": [1.6, 0.6, 0.85]}, "trash": {"name": "Trash can", "size": [0.6, 0.6, 1.0]}, "cooler": {"name": "Water cooler", "size": [0.6, 0.6, 1.3]}, "yard": {"name": "Yardage marker", "size": [0.3, 0.3, 0.9]}, "rake": {"name": "Rake", "size": [0.6, 1.8, 0.1]}, "bollard": {"name": "Post or stake", "size": [0.15, 0.15, 0.9]}, "bell": {"name": "Bell", "size": [0.3, 0.3, 1.8]}, "other": {"name": "Something else", "size": [1.0, 1.0, 1.0]}}, "objects": {}, "half": 1.5},{boxes,mat}=Shapes(X.kinds),items={...X.objects},read=k=>{try{return JSON.parse(localStorage.getItem(k+'-'+D.course)||'null')?.changes||[]}catch{return[]}};
+ if(true)for(const c of read('objects'))if(c.kind=='object')c.op=='remove'?delete items[c.id]:items[c.id]=c.item;
+ for(const i of Object.values(items)){if(!X.kinds[i?.type])continue;const m=new T.Mesh(boxes(i.type,i.size||X.kinds[i.type].size),mat);m.position.copy(V3(i.x,i.y,gz(i.x,i.y)+(i.up||0)));m.rotation.y=-i.facing*PI/180;sc.add(m)}
+ const f=D.lat0*PI/180,q=1-.00669438002*sin(f)**2,kx=PI/180*6378137/Math.sqrt(q)*cos(f),ky=PI/180*6378137*(1-.00669438002)/q**1.5,p=[];
+ if(true)for(const c of read('edit')){if(!c.line)continue;const l=c.line.map(([a,b])=>[(a-D.lon0)*kx,(b-D.lat0)*ky]);let o=null;for(let i=1;i<l.length;i++){const a=l[i-1],b=l[i],L=hypot(b[0]-a[0],b[1]-a[1]),n=Math.ceil(L/2.5);if(!L)continue;const nx=-(b[1]-a[1])/L*X.half,ny=(b[0]-a[0])/L*X.half;for(let k=0;k<=n;k++){const x=a[0]+(b[0]-a[0])*k/n,y=a[1]+(b[1]-a[1])*k/n,q=[[x+nx,y+ny],[x-nx,y-ny]].map(([x,y])=>[x,gz(x,y)+.05,-y]);if(o)p.push(...o[0],...o[1],...q[0],...q[0],...o[1],...q[1]);o=q}}}
+ if(p.length){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));const m=new T.Mesh(g,new T.MeshBasicMaterial({color:0xcfc6b4,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2}));m.frustumCulled=false;sc.add(m)}}
+
 // where you are: x, y, height above ground, heading (radians from east), pitch
 const P={x:0,y:0,alt:1.7,a:0,t:0,z:0},eye=()=>P.z=gz(P.x,P.y)+P.alt,fwd=()=>[cos(P.t)*cos(P.a),cos(P.t)*sin(P.a),sin(P.t)];
 let live=null,hole=1,move=null,photo=null,quick=0;const nH=Object.keys(D.holes).length,line=()=>{const h=D.holes[hole],p=[];for(let i=0;i<h.length;i+=2)p.push([h[i],h[i+1]]);p[p.length-1]=D.pins[hole];return p},len=p=>p.slice(1).reduce((s,q,i)=>s+hypot(q[0]-p[i][0],q[1]-p[i][1]),0);
@@ -159,7 +186,7 @@ async function startLive(){leave();move=null;stopLive();live={yaw:null,o:null,ab
 if(canGps){$('me').hidden=false;$('me').onclick=()=>live?(stopLive(),say('Stopped following you')):startLive()}
 // The row of tabs at the top of every course page. me: which page this is; modes: the pages this course has; where(): the hole,
 // and the spot when the view is close enough to have one; busy(): a reason to stay, for example an item not placed yet.
-const Tabs=(me,modes,where,busy)=>{const M={log:['Log','',"Field log"],walk:['3D','3d/','Walk the course in 3D'],items:['Items','place/','Checklist, benches, signs and other items'],paths:['Paths','edit/','Edit cart paths']},up=me=='log'?'':'../';
+const Tabs=(me,modes,where,busy)=>{const M={log:['Log','',"Field log"],walk:['Walk','3d/','Walk the course in 3D'],edit:['Edit','edit/','Edit the course in 2D or 3D: checklist, items and cart paths']},up=me=='log'?'':'../';
  const css=document.createElement('style'),bar=document.createElement('div');css.textContent=`:root{--top:calc(48px + env(safe-area-inset-top,0px))}#modes{box-sizing:border-box;height:var(--top);padding:env(safe-area-inset-top,0px) 6px 0;display:flex;background:#12241a;z-index:5;flex:none}#modes a{flex:1;display:grid;place-items:center;color:#d5e2d9;text-decoration:none;font:600 17px/1 "Barlow Semi Condensed",system-ui,sans-serif;border-radius:8px 8px 0 0;margin-top:6px;-webkit-user-select:none;user-select:none}#modes a[aria-current]{background:#fff;color:#12241a}#modes a:focus-visible{outline:3px solid #ffb52e;outline-offset:-4px}`+(me=='log'?'':'#modes{position:fixed;top:0;left:0;right:0}');
  bar.id='modes';bar.setAttribute('role','navigation');bar.setAttribute('aria-label','Pages of this course');
  for(const k of modes){const a=document.createElement('a');a.textContent=M[k][0];a.setAttribute('aria-label',M[k][2]);a.href=k==me?'#':up+M[k][1]||'./';if(k==me)a.setAttribute('aria-current','page');
