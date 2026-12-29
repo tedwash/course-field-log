@@ -36,7 +36,7 @@ input[type=range]{width:100%;height:44px;accent-color:#17603a;margin:0}small{dis
 <div id="stick" role="group" aria-label="Move"><div id="knob"></div></div>
 <div id="lift" role="slider" tabindex="0" aria-label="Height above ground" aria-valuemin="0" aria-valuemax="100"><div id="bead"></div><span id="tall"></span></div>
 <div id="low"><button id="bt">Tee</button><button id="bf">Fly hole</button><button id="bg">Green</button><button id="ba">Above</button></div>
-<div id="photos" hidden><h2 id="ptitle">Field photos</h2><p id="ptext">Open the zip you saved from the field log. Each lined-up photo appears where you took it, and you can fade between it and the 3D view.</p>
+<div id="photos" hidden><h2 id="ptitle">Field photos</h2><p id="ptext">Take lined-up photos in the editor (Add), or open a patch zip that has some. Each one appears where you took it, and you can fade between it and the 3D view.</p>
 <div id="ctl" hidden><label for="mix" class="row" style="margin:0"><span style="flex:none">3D</span><input id="mix" type="range" min="0" max="100" value="100"><span style="flex:none">Photo</span></label>
 <div class="row"><button class="sq" id="pp" aria-label="Previous photo">‹</button><button id="flip">Switch to 3D</button><button class="sq" id="pn" aria-label="Next photo">›</button></div></div>
 <div class="row"><label class="pick"><span id="plab">Open photo zip</span><input id="zip" type="file" accept=".zip,application/zip"></label><button id="pclose">Close</button></div>
@@ -153,6 +153,9 @@ const KIND={
  rake:{b:[[.035,.035,1.7,0,.04,.05,WD],[.6,.06,.05,0,.05,-.82,DK2]]},
  bollard:{b:[[.13,.9,.13,0,.45,0,WD,1]]},
  bell:{b:[[.1,1.8,.1,0,.9,.1,WD],[.24,.24,.24,0,1.5,-.12,0xc79a35,1]]},
+ marker:{b:[[.18,.18,.18,-2,.09,0,0xc62f1d,1],[.18,.18,.18,2,.09,0,0xc62f1d,1]]},
+ fence:{b:[[.1,1.1,.1,-1.45,.55,0,WD],[.1,1.1,.1,0,.55,0,WD],[.1,1.1,.1,1.45,.55,0,WD],[3,.1,.05,0,.95,-.06,WD],[3,.1,.05,0,.5,-.06,WD]]},
+ restroom:{b:[[4,2.5,3,0,1.25,0,0xb9a98a],[4.4,.25,3.4,0,2.62,0,DK2],[.9,2,.06,-.9,1,-1.51,GN],[.9,2,.06,.9,1,-1.51,GN]]},
  other:{b:null}};
 for(const k in kinds){(KIND[k]??={b:null}).n=kinds[k].name;KIND[k].s=kinds[k].size}
 const mat=new T.MeshLambertMaterial({vertexColors:true}),boxes=(k,s)=>{const l=KIND[k]?.b||[[s[0],s[2],s[1],0,s[2]/2,0,0xb9a98a],[s[0]*.6,.04,.04,0,s[2]*.9,-s[1]/2-.02,0xc62f1d]],p=[],n=[],c=[];
@@ -161,7 +164,7 @@ const mat=new T.MeshLambertMaterial({vertexColors:true}),boxes=(k,s)=>{const l=K
 return{KIND,mat,boxes}};
 
 // On the walking page: placed items and the edits kept on this phone, just to look at. Editing happens on the Edit page.
-{const X={"kinds": {"sign": {"name": "Tee sign", "size": [0.9, 0.15, 1.3]}, "washer": {"name": "Ball washer", "size": [0.35, 0.35, 1.15]}, "bench": {"name": "Bench", "size": [1.6, 0.6, 0.85]}, "trash": {"name": "Trash can", "size": [0.6, 0.6, 1.0]}, "cooler": {"name": "Water cooler", "size": [0.6, 0.6, 1.3]}, "yard": {"name": "Yardage marker", "size": [0.3, 0.3, 0.9]}, "rake": {"name": "Rake", "size": [0.6, 1.8, 0.1]}, "bollard": {"name": "Post or stake", "size": [0.15, 0.15, 0.9]}, "bell": {"name": "Bell", "size": [0.3, 0.3, 1.8]}, "other": {"name": "Something else", "size": [1.0, 1.0, 1.0]}}, "objects": {}, "half": 1.5},{boxes,mat}=Shapes(X.kinds),items={...X.objects},read=k=>{try{return JSON.parse(localStorage.getItem(""+k+'-'+D.course)||'null')?.changes||[]}catch{return[]}};
+{const X={"kinds": {"sign": {"name": "Tee sign", "size": [0.9, 0.15, 1.3]}, "washer": {"name": "Ball washer", "size": [0.35, 0.35, 1.15]}, "bench": {"name": "Bench", "size": [1.6, 0.6, 0.85]}, "trash": {"name": "Trash can", "size": [0.6, 0.6, 1.0]}, "cooler": {"name": "Water cooler", "size": [0.6, 0.6, 1.3]}, "yard": {"name": "Yardage marker", "size": [0.3, 0.3, 0.9]}, "rake": {"name": "Rake", "size": [0.6, 1.8, 0.1]}, "bollard": {"name": "Post or stake", "size": [0.15, 0.15, 0.9]}, "marker": {"name": "Tee marker", "size": [0.2, 0.2, 0.2]}, "fence": {"name": "Fence or wall", "size": [3.0, 0.15, 1.1]}, "restroom": {"name": "Restroom", "size": [4.0, 3.0, 3.0]}, "bell": {"name": "Bell", "size": [0.3, 0.3, 1.8]}, "other": {"name": "Something else", "size": [1.0, 1.0, 1.0]}}, "objects": {}, "half": 1.5},{boxes,mat}=Shapes(X.kinds),items={...X.objects},read=k=>{try{return JSON.parse(localStorage.getItem(""+k+'-'+D.course)||'null')?.changes||[]}catch{return[]}};
  if(true)for(const c of read('objects'))if(c.kind=='object')c.op=='remove'?delete items[c.id]:items[c.id]=c.item;
  // trees: spot says where one stands in the course as built
  if(true)for(const c of read('objects')){if(c.kind!='tree')continue;const o=c.item;let t=null,b=.4;if(c.spot)for(const q of all){if(q.bg)continue;const d=hypot(q.x-c.spot[0],q.y-c.spot[1]);if(d<b){b=d;t=q}}
@@ -225,9 +228,8 @@ if(canGps){$('me').hidden=false;$('me').onclick=()=>live?(stopLive(),say('Stoppe
 if(brush){$('ub').hidden=false;$('ub').onclick=()=>{brush=!brush;$('ub').setAttribute('aria-pressed',brush);plant(true)}}
 // The row of tabs at the top of every course page. me: which page this is; modes: the pages this course has; where(): the hole,
 // and the spot when the view is close enough to have one; busy(): a reason to stay, for example an item not placed yet.
-// home: the way from this page to the folder with the field log, which a try-out borrows from the real course.
-const Tabs=(me,modes,where,busy,home='../')=>{const M={log:['Log','',"Field log"],walk:['Walk','3d/','Walk the course in 3D'],edit:['Edit','edit/','Edit the course in 2D or 3D: checklist, items and cart paths']},to=k=>((me=='log'?'':k=='log'?home:'../')+M[k][1])||'./';
- const css=document.createElement('style'),bar=document.createElement('div');css.textContent=`:root{--top:calc(48px + env(safe-area-inset-top,0px))}#modes{box-sizing:border-box;height:var(--top);padding:env(safe-area-inset-top,0px) 6px 0;display:flex;background:#12241a;z-index:5;flex:none}#modes a{flex:1;display:grid;place-items:center;color:#d5e2d9;text-decoration:none;font:600 17px/1 "Barlow Semi Condensed",system-ui,sans-serif;border-radius:8px 8px 0 0;margin-top:6px;-webkit-user-select:none;user-select:none}#modes a[aria-current]{background:#fff;color:#12241a}#modes a:focus-visible{outline:3px solid #ffb52e;outline-offset:-4px}`+(me=='log'?'':'#modes{position:fixed;top:0;left:0;right:0}');
+const Tabs=(me,modes,where,busy)=>{const M={walk:['Walk','3d/','Walk the course in 3D'],edit:['Edit','edit/','Edit the course in 2D or 3D: checklist, notes, items, trees and cart paths']},to=k=>'../'+M[k][1];
+ const css=document.createElement('style'),bar=document.createElement('div');css.textContent=`:root{--top:calc(48px + env(safe-area-inset-top,0px))}#modes{box-sizing:border-box;height:var(--top);padding:env(safe-area-inset-top,0px) 6px 0;display:flex;background:#12241a;z-index:5;flex:none}#modes a{flex:1;display:grid;place-items:center;color:#d5e2d9;text-decoration:none;font:600 17px/1 "Barlow Semi Condensed",system-ui,sans-serif;border-radius:8px 8px 0 0;margin-top:6px;-webkit-user-select:none;user-select:none}#modes a[aria-current]{background:#fff;color:#12241a}#modes a:focus-visible{outline:3px solid #ffb52e;outline-offset:-4px}#modes{position:fixed;top:0;left:0;right:0}`;
  bar.id='modes';bar.setAttribute('role','navigation');bar.setAttribute('aria-label','Pages of this course');
  for(const k of modes){const a=document.createElement('a');a.textContent=M[k][0];a.setAttribute('aria-label',M[k][2]);a.href=k==me?'#':to(k);if(k==me)a.setAttribute('aria-current','page');
   a.onclick=e=>{e.preventDefault();if(k==me||busy?.())return;const w=where();location.href=to(k)+'#h'+w.hole+(w.x==null?'':`_${w.x.toFixed(1)}_${w.y.toFixed(1)}`)};bar.append(a)}
@@ -235,7 +237,7 @@ const Tabs=(me,modes,where,busy,home='../')=>{const M={log:['Log','',"Field log"
 // where another page sent us, once: a reload stays where you are by then
 const sentTo=()=>{const q=/^#h(\d+)(?:_(-?[\d.]+)_(-?[\d.]+))?$/.exec(location.hash);if(!q)return null;try{history.replaceState(null,'',location.pathname+location.search)}catch{}return{hole:+q[1],x:q[2]==null?null:+q[2],y:q[3]==null?null:+q[3]}};
 
-if(true)Tabs('walk',["log", "walk", "edit"],()=>({hole,...(max(abs(P.x),abs(P.y))<H-5?{x:P.x,y:P.y}:{})}),null,"../");
+if(true)Tabs('walk',["walk", "edit"],()=>({hole,...(max(abs(P.x),abs(P.y))<H-5?{x:P.x,y:P.y}:{})}));
 if(true&&'serviceWorker'in navigator)navigator.serviceWorker.register("../"+'../sw.js').catch(()=>{});
 
 // photos: each one carries the camera position and direction found when it was lined up
@@ -250,10 +252,14 @@ const blend=v=>{$('shot').style.opacity=v/100;$('flip').textContent=v>50?'Switch
 function leave(){if(photo){Object.assign(P,photo.back);photo=null}$('shot').hidden=$('photos').hidden=true;$('ctl').hidden=true;tools()}
 $('mix').oninput=e=>blend(+e.target.value);$('flip').onclick=()=>{const v=+$('mix').value>50?0:100;$('mix').value=v;blend(v)};$('pp').onclick=()=>show(photo.i-1);$('pn').onclick=()=>show(photo.i+1);$('pclose').onclick=leave;
 $('pbtn').onclick=()=>{if(!$('photos').hidden)return leave();$('photos').hidden=false;move=null;if(shots.length)show(max(0,shots.findIndex(s=>s.l.hole==hole)));tools()};
-$('zip').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const z=await unzip(await f.arrayBuffer()),j=z['capture.json']&&JSON.parse(new TextDecoder().decode(z['capture.json']));if(!j)return say('No field log in that zip');if(j.course!=D.course)return say('That zip is from another course');
-  const l=j.logs.filter(l=>l.kind=='photo'&&z['photos/'+l.id+'.jpg']).map(l=>[l,z['photos/'+l.id+'.jpg']]);if(!l.length)return say('That zip has no lined-up photos');addShots(l);show(0)}catch{say("That file couldn't be read as a field log zip")}};
-// hosted beside the field log, its photos are already in this browser
-(async()=>{try{const K='capture-'+D.course,l=Object.values(JSON.parse(localStorage.getItem(K)||'{}').logs||{}).filter(l=>l.kind=='photo'&&!l.deleted);if(!l.length)return;const d=await new Promise((k,n)=>{const q=indexedDB.open(K);q.onsuccess=()=>k(q.result);q.onerror=n});const got=await Promise.all(l.map(l=>new Promise(k=>{const q=d.transaction('p').objectStore('p').get(l.id);q.onsuccess=()=>k([l,q.result]);q.onerror=()=>k([l])})));addShots(got.filter(g=>g[1]))}catch{}})();
+// a patch zip from the editor, or a zip saved by the old field log
+const posed=(id,i)=>i?.pose&&i.photos?.length?{...i.pose,id,hole:i.hole,time:id,pid:i.photos[0]}:null;
+$('zip').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const z=await unzip(await f.arrayBuffer()),j=JSON.parse(new TextDecoder().decode(z['patch.json']||z['capture.json']||new Uint8Array([123,125])));if(!j.course)return say('No patch in that zip');if(j.course!=D.course)return say('That zip is from another course');
+  const l=(j.logs?j.logs.filter(l=>l.kind=='photo').map(l=>[l,z['photos/'+l.id+'.jpg']]):j.changes.filter(c=>c.kind=='note').map(c=>posed(c.id,c.item)).filter(Boolean).map(l=>[l,z[`photos/${l.id}/${l.pid}.jpg`]])).filter(q=>q[1]);if(!l.length)return say('That zip has no lined-up photos');addShots(l);show(0)}catch{say("That file couldn't be read")}};
+// the ones taken in the editor on this phone are in this browser already
+(async()=>{try{const L={...{}};for(const c of JSON.parse(localStorage.getItem(""+'objects-'+D.course)||'null')?.changes||[])if(c.kind=='note'){if(c.item)L[c.id]=c.item;else delete L[c.id]}
+ const l=Object.entries(L).map(([id,i])=>posed(id,i)).filter(Boolean);if(!l.length)return;const d=await new Promise((k,n)=>{const q=indexedDB.open(""+'place-'+D.course,1);q.onupgradeneeded=()=>q.result.createObjectStore('p');q.onsuccess=()=>k(q.result);q.onerror=n});
+ const got=await Promise.all(l.map(l=>new Promise(k=>{const q=d.transaction('p').objectStore('p').get(l.pid);q.onsuccess=()=>k([l,q.result]);q.onerror=()=>k([l])})));addShots(got.filter(g=>g[1]))}catch{}})();
 
 // draw
 const M4=new T.Matrix4();let t0=0,slow=0,frames=0,W=0,Hh=0,lt=0;
