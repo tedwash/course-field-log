@@ -36,7 +36,7 @@ header div{flex:1}header button{width:48px;font-size:22px;padding:0}
 </style>
 <div id="map"><svg id="svg" role="img" aria-label="Map of the hole"><g id="world"></g></svg><canvas id="wood"></canvas><svg id="over" aria-hidden="true"><g id="tracks"></g><g id="pins"></g></svg>
 <svg id="north" viewBox="-17 -17 34 34" aria-label="North"><circle r="16" fill="#fff"/><path d="M0-12 5 3H-5Z" fill="#c62f1d"/><text y="13" text-anchor="middle" font-size="10" font-weight="700" fill="#12241a">N</text></svg>
-<div id="tools"><button id="fit">Hole</button><button id="zoomg">Green</button><button id="gps" hidden>Me</button><button id="to3d" hidden>3D</button><button id="toed" hidden>Edit paths</button></div><p id="hint" role="status"></p></div>
+<div id="tools"><button id="fit">Hole</button><button id="zoomg">Green</button><button id="gps" hidden>Me</button></div><p id="hint" role="status"></p></div>
 <style>
 #panel{flex:0 0 auto;height:44%;max-height:380px;display:flex;flex-direction:column;border-top:1px solid var(--line)}
 nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}nav button{border:0;border-radius:0;background:none;padding:6px 2px;color:var(--soft);border-bottom:3px solid transparent}nav [aria-selected=true]{color:var(--ink);font-weight:700;border-color:var(--flag)}
@@ -335,7 +335,19 @@ if(!window.claude&&isSecureContext&&navigator.mediaDevices?.getUserMedia&&M.grou
 }
 if(!window.claude&&location.protocol.startsWith('http')&&'serviceWorker'in navigator)navigator.serviceWorker.register('../sw.js').catch(()=>{});
 const AHEAD=["3d/", "3d/three.min.js", "3d/data.js?v=2d8ddc9dad", "3d/ground.webp?v=2d8ddc9dad"];
-if(!window.claude&&AHEAD.length){$('to3d').hidden=false;$('toed').hidden=!AHEAD.includes('edit/');$('toed').onclick=()=>{location.href='edit/#h'+S.hole};$('to3d').onclick=()=>{const q=S.pin||(me&&Date.now()-me.t<60000&&Math.max(Math.abs(me.x),Math.abs(me.y))<M.half?[me.x,me.y]:null);location.href='3d/#h'+S.hole+(q?`_${q[0].toFixed(1)}_${q[1].toFixed(1)}`:'')};
+// The row of tabs at the top of every course page. me: which page this is; modes: the pages this course has; where(): the hole,
+// and the spot when the view is close enough to have one; busy(): a reason to stay, for example an item not placed yet.
+const Tabs=(me,modes,where,busy)=>{const M={log:['Log','',"Field log"],walk:['3D','3d/','Walk the course in 3D'],items:['Items','place/','Checklist, benches, signs and other items'],paths:['Paths','edit/','Edit cart paths']},up=me=='log'?'':'../';
+ const css=document.createElement('style'),bar=document.createElement('div');css.textContent=`:root{--top:calc(48px + env(safe-area-inset-top,0px))}#modes{box-sizing:border-box;height:var(--top);padding:env(safe-area-inset-top,0px) 6px 0;display:flex;background:#12241a;z-index:5;flex:none}#modes a{flex:1;display:grid;place-items:center;color:#d5e2d9;text-decoration:none;font:600 17px/1 "Barlow Semi Condensed",system-ui,sans-serif;border-radius:8px 8px 0 0;margin-top:6px;-webkit-user-select:none;user-select:none}#modes a[aria-current]{background:#fff;color:#12241a}#modes a:focus-visible{outline:3px solid #ffb52e;outline-offset:-4px}`+(me=='log'?'':'#modes{position:fixed;top:0;left:0;right:0}');
+ bar.id='modes';bar.setAttribute('role','navigation');bar.setAttribute('aria-label','Pages of this course');
+ for(const k of modes){const a=document.createElement('a');a.textContent=M[k][0];a.setAttribute('aria-label',M[k][2]);a.href=k==me?'#':up+M[k][1]||'./';if(k==me)a.setAttribute('aria-current','page');
+  a.onclick=e=>{e.preventDefault();if(k==me||busy?.())return;const w=where();location.href=(up+M[k][1]||'./')+'#h'+w.hole+(w.x==null?'':`_${w.x.toFixed(1)}_${w.y.toFixed(1)}`)};bar.append(a)}
+ document.head.append(css);document.body.prepend(bar)};
+// where another page sent us, once: a reload stays where you are by then
+const sentTo=()=>{const q=/^#h(\d+)(?:_(-?[\d.]+)_(-?[\d.]+))?$/.exec(location.hash);if(!q)return null;try{history.replaceState(null,'',location.pathname+location.search)}catch{}return{hole:+q[1],x:q[2]==null?null:+q[2],y:q[3]==null?null:+q[3]}};
+
+if(!window.claude&&AHEAD.length){Tabs('log',['log','walk',...(AHEAD.includes('place/')?['items']:[]),...(AHEAD.includes('edit/')?['paths']:[])],()=>{const q=S.pin||(me&&Date.now()-me.t<60000&&Math.max(Math.abs(me.x),Math.abs(me.y))<M.half?[me.x,me.y]:null);return{hole:S.hole,...(q?{x:q[0],y:q[1]}:{})}});
+ const from=sentTo();if(from&&from.hole>0&&from.hole<=18&&from.hole!=S.hole){S.hole=from.hole;S.pin=null;S.sel=null;keep()}
  navigator.serviceWorker?.ready.then(()=>setTimeout(()=>{if(!navigator.connection?.saveData)AHEAD.reduce((p,u)=>p.then(()=>fetch(u)).catch(()=>{}),Promise.resolve())},4000))}
 const ro=new ResizeObserver(()=>{fit();if(S.tab=='slope')green()});ro.observe(mp);
 ui();fit();if(S.tab=='slope')green();connect();
