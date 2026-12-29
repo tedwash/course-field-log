@@ -31,7 +31,7 @@ button[aria-pressed=true]{background:#17603a;color:#fff}button:disabled{opacity:
 input[type=range]{width:100%;height:44px;accent-color:#17603a;margin:0}small{display:block;font-size:13px;color:#4d6155;margin-top:8px}
 </style></head><body>
 <canvas id="view" aria-label="3D view of the course"></canvas><img id="shot" alt="" hidden>
-<div id="top"><div id="card"><button id="prev" aria-label="Previous hole">‹</button><div><h1 id="hole">Hole 1</h1><p id="info"></p></div><button id="next" aria-label="Next hole">›</button></div><div class="end"><button id="pbtn">Photos</button><button id="me" aria-pressed="false" hidden>Me</button></div></div>
+<div id="top"><div id="card"><button id="prev" aria-label="Previous hole">‹</button><div><h1 id="hole">Hole 1</h1><p id="info"></p></div><button id="next" aria-label="Next hole">›</button></div><div class="end"><button id="pbtn">Photos</button><button id="ub" aria-pressed="true" aria-label="Show undergrowth" hidden>Shrubs</button><button id="me" aria-pressed="false" hidden>Me</button></div></div>
 <p id="say" role="status" hidden></p>
 <div id="stick" role="group" aria-label="Move"><div id="knob"></div></div>
 <div id="lift" role="slider" tabindex="0" aria-label="Height above ground" aria-valuemin="0" aria-valuemax="100"><div id="bead"></div><span id="tall"></span></div>
@@ -43,7 +43,7 @@ input[type=range]{width:100%;height:44px;accent-color:#17603a;margin:0}small{dis
 <small>Map data © OpenStreetMap contributors, ODbL. Terrain, trees and roofs from USGS lidar.</small></div>
 <div id="wait"><h2>Building the course</h2><p id="prog">Loading terrain and trees</p></div>
 <script src="three.min.js"></script>
-<script src="data.js?v=f2135fefd5"></script>
+<script src="data.js?v=c09f1bd540"></script>
 <script>
 {
 const $=i=>document.getElementById(i),fail=t=>{$('prog').textContent=t};
@@ -81,7 +81,7 @@ const ground=patch(new T.MeshBasicMaterial({map:tex,side:T.DoubleSide}),'float d
 {const m=patch(new T.MeshBasicMaterial({color:0x35565c,side:T.DoubleSide}),'vec3 vd=normalize(cp-wp);float rp=ns(wp.xz*.55+tm*.25)+ns(wp.xz*1.3-tm*.35)-1.;float fr=pow(1.-clamp(abs(vd.y)+rp*.05,0.,1.),2.5);diffuseColor.rgb=mix(vec3(.13,.24,.25),vec3(.62,.76,.84),clamp(fr*.9+.06+rp*.03,0.,1.));');
  for(const[p,z]of D.water){const s=new T.Shape();for(let i=0;i<p.length;i+=2)i?s.lineTo(p[i],p[i+1]):s.moveTo(p[i],p[i+1]);const g=new T.ShapeGeometry(s);g.rotateX(-PI/2);g.translate(0,z,0);g.computeBoundingSphere();sc.add(new T.Mesh(g,m))}}
 // bridges: the low version of each, made by scripts/bridges/build.py
-if(D.bridges?.length){const b=(t,A)=>new A(Uint8Array.from(atob(t),c=>c.charCodeAt(0)).buffer),t=new T.TextureLoader().load('planks.jpg?v=f2135fefd5');t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;const m=new T.MeshLambertMaterial({map:t,color:0xfff4e2});
+if(D.bridges?.length){const b=(t,A)=>new A(Uint8Array.from(atob(t),c=>c.charCodeAt(0)).buffer),t=new T.TextureLoader().load('planks.jpg?v=c09f1bd540');t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;const m=new T.MeshLambertMaterial({map:t,color:0xfff4e2});
  for(const q of D.bridges){const s=b(q.p,Int16Array),u=b(q.t,Uint16Array),n=s.length/3,p=new Float32Array(s.length),uv=new Float32Array(n*2);for(let i=0;i<n;i++){p[3*i]=s[3*i]/500+q.at[0];p[3*i+1]=s[3*i+2]/500+q.at[2];p[3*i+2]=-(s[3*i+1]/500+q.at[1]);uv[2*i]=u[2*i]/1000;uv[2*i+1]=u[2*i+1]/1000}
   const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('uv',new T.BufferAttribute(uv,2));g.setIndex(new T.BufferAttribute(b(q.i,Uint16Array),1));g.computeVertexNormals();g.computeBoundingSphere();sc.add(new T.Mesh(g,m))}}
 // buildings: walls, and a hip roof drawn from each wall to the ridge
@@ -94,16 +94,49 @@ if(D.bridges?.length){const b=(t,A)=>new A(Uint8Array.from(atob(t),c=>c.charCode
 // trees: detailed ones near the camera, simple ones beyond; size, place and kind come from the lidar
 const part=(g,y,sx,sy,col,ox=0,oz=0,rough=0)=>{g=g.index?g.toNonIndexed():g;const p=g.attributes.position,n=[],c=[],k=new T.Color(col);for(let i=0;i<p.count;i++){let x=p.getX(i),v=p.getY(i),z=p.getZ(i);const w=1+rough*sin(x*7.3+v*5.1)*cos(z*6.7-v*4.3);x*=w;v*=w;z*=w;const l=hypot(x,v,z)||1;n.push(x/l,v/l,z/l);const f=.72+.33*(v+1)/2;c.push(k.r*f,k.g*f,k.b*f);p.setXYZ(i,x*sx+ox,v*sy+y,z*sx+oz)}g.setAttribute('normal',new T.Float32BufferAttribute(n,3));g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.deleteAttribute('uv');return g};
 const join=a=>{const g=new T.BufferGeometry();for(const k of['position','normal','color'])g.setAttribute(k,new T.Float32BufferAttribute(a.flatMap(b=>Array.from(b.attributes[k].array)),3));return g},ico=d=>new T.IcosahedronGeometry(1,d),cyl=(a,b,n)=>new T.CylinderGeometry(a,b,2,n,1,true),BARK=0xc58fae;
+// fronds from one point, 1 high and 1 in radius
+const fan=(n,m,up,wide)=>{const p=[],c=[];for(let i=0;i<n;i++){const a=i*2.399,e=up+(i%3)*.22,L=.75+.25*((i*.618)%1),q=(t,s)=>{const r=L*t*cos(e),h=L*t*sin(e)*1.05-(t>.8?.06:0);return[r*cos(a)-s*sin(a),max(0,h),r*sin(a)+s*cos(a)]};
+   for(let b=0;b<m;b++){const s=(b/(m-1||1)-.5)*2,o=q(.42,0),l=q(1-.28*s*s,s*wide-.045),r=q(1-.28*s*s,s*wide+.045);p.push(...o,...l,...r);const f=.75+.35*((i*7+b*3)%5)/5;c.push(.55*f,.55*f,.55*f,f,f,f,f,f,f)}}
+  const g=new T.BufferGeometry(),n_=[];for(let i=0;i<p.length;i+=3)n_.push(p[i]*.5,.8,p[i+2]*.5);g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('normal',new T.Float32BufferAttribute(n_,3));g.setAttribute('color',new T.Float32BufferAttribute(c,3));return g};
+const palmTop=(n,m)=>{const g=fan(n,m,.12,.2),p=g.attributes.position;for(let i=0;i<p.count;i++){const r=hypot(p.getX(i),p.getZ(i));p.setY(i,.82+p.getY(i)*.3-.13*r*r)}return g};
 const near=[join([part(cyl(.5,1,6),.36,.075,.38,BARK),part(ico(1),.63,.62,.1,0xffffff,.32,.1,.18),part(ico(1),.72,.78,.12,0xffffff,-.2,-.16,.18),part(ico(1),.83,.66,.12,0xffffff,.12,-.1,.18),part(ico(1),.92,.4,.08,0xffffff,-.05,.08,.18)]),
- join([part(cyl(.6,1,6),.2,.07,.22,BARK),part(ico(2),.5,.8,.26,0xffffff,.16,.05,.16),part(ico(1),.62,.68,.26,0xffffff,-.3,-.2,.16),part(ico(1),.74,.6,.25,0xffffff,.1,-.2,.16)])];
-const far=[join([part(cyl(.5,1,3),.32,.08,.34,BARK),part(ico(0),.75,.92,.25,0xffffff)]),join([part(cyl(.6,1,3),.15,.08,.2,BARK),part(ico(0),.6,.95,.4,0xffffff)])];
-const leaf=new T.MeshLambertMaterial({vertexColors:true}),NMAX=700,asTree=(t,i)=>({x:t[0],y:t[1],h:t[2],r:t[3],z:t[4],k:t[5]&&t[2]>11?0:1,c:t[5]?t[2]>11?[.27,.37,.2]:[.3,.41,.2]:[.35,.45,.22],i}),all=D.trees.map(asTree).concat((D.far||[]).map((t,i)=>({x:t[0],y:t[1],h:t[2],r:6.5,z:t[3],k:i%3?0:1,c:[.28,.37,.2],i:i*7+3,bg:1})));
-const inst=(g,n)=>{const m=new T.InstancedMesh(g,leaf,n);m.instanceColor=new T.InstancedBufferAttribute(new Float32Array(n*3),3);m.frustumCulled=false;m.count=0;sc.add(m);return m},mN=near.map(g=>inst(g,NMAX)),mF=far.map(g=>inst(g,all.length+1500));                      // room for trees planted in the editor
+ join([part(cyl(.6,1,6),.2,.07,.22,BARK),part(ico(2),.5,.8,.26,0xffffff,.16,.05,.16),part(ico(1),.62,.68,.26,0xffffff,-.3,-.2,.16),part(ico(1),.74,.6,.25,0xffffff,.1,-.2,.16)]),
+ // wide and low like a live oak, pointed like a cedar, and a palm; the first two are pine and round
+ join([part(cyl(.7,1,6),.16,.06,.18,BARK),part(ico(1),.6,.5,.24,0xffffff,.42,.12,.2),part(ico(1),.58,.52,.24,0xffffff,-.4,.2,.2),part(ico(1),.55,.5,.22,0xffffff,.02,-.46,.2),part(ico(1),.74,.62,.24,0xffffff,0,.05,.2)]),
+ join([part(cyl(.6,1,6),.1,.06,.12,BARK),part(ico(1),.32,.92,.24,0xffffff,0,0,.12),part(ico(1),.52,.7,.24,0xffffff,.04,-.03,.12),part(ico(1),.72,.47,.2,0xffffff,-.02,.03,.12),part(ico(1),.88,.24,.12,0xffffff,0,0,.1)]),
+ join([part(cyl(.85,1,7),.42,.075,.42,BARK),palmTop(17,4)])];
+const far=[join([part(cyl(.5,1,3),.32,.08,.34,BARK),part(ico(0),.75,.92,.25,0xffffff)]),join([part(cyl(.6,1,3),.15,.08,.2,BARK),part(ico(0),.6,.95,.4,0xffffff)]),join([part(cyl(.7,1,3),.16,.07,.2,BARK),part(ico(0),.64,1,.34,0xffffff)]),join([part(cyl(.6,1,3),.1,.07,.12,BARK),part(ico(0),.4,.95,.32,0xffffff),part(ico(0),.72,.5,.28,0xffffff)]),join([part(cyl(.85,1,3),.42,.08,.42,BARK),palmTop(9,2)])];
+const leaf=new T.MeshLambertMaterial({vertexColors:true}),NMAX=700,KIND_K={pine:0,round:1,oval:1,spread:2,cone:3,palm:4},SPEC=D.species||{},asTree=(t,i)=>({x:t[0],y:t[1],h:t[2],r:t[3],z:t[4],s:t[6]||'',k:SPEC[t[6]]?KIND_K[SPEC[t[6]].shape]:t[5]&&t[2]>11?0:1,c:SPEC[t[6]]?SPEC[t[6]].color:t[5]?t[2]>11?[.27,.37,.2]:[.3,.41,.2]:[.35,.45,.22],i}),all=D.trees.map(asTree).concat((D.far||[]).map((t,i)=>({x:t[0],y:t[1],h:t[2],r:6.5,z:t[3],k:i%3?0:1,c:[.28,.37,.2],i:i*7+3,bg:1})));
+const inst=(g,n)=>{const m=new T.InstancedMesh(g,leaf,n);m.instanceColor=new T.InstancedBufferAttribute(new Float32Array(n*3),3);m.frustumCulled=false;m.count=0;sc.add(m);return m},mN=near.map(g=>inst(g,NMAX)),mF=far.map(g=>inst(g,all.length+1500));for(const l of[mN,mF])l[4].material=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});                      // room for trees planted in the editor
 let treeShown=null;                                         // a page can leave trees out, for example those in front of what is being placed
-let last=[1e9,1e9,0];function plant(force){const h=P.z;if(!force&&hypot(P.x-last[0],P.y-last[1])<8&&abs(h-last[2])<8)return;last=[P.x,P.y,h];const L=h>120?0:150,c=[mN[0],mN[1],mF[0],mF[1]].map(m=>(m.count=0,m));
+let last=[1e9,1e9,0];function plant(force){const h=P.z;if(!force&&hypot(P.x-last[0],P.y-last[1])<8&&abs(h-last[2])<8)return;last=[P.x,P.y,h];const L=h>120?0:150,c=[...mN,...mF].map(m=>(m.count=0,m));
  const cand=[];if(L)for(const t of all)if(!t.bg){const d=(t.x-P.x)**2+(t.y-P.y)**2;if(d<L*L)cand.push([d,t])}cand.sort((a,b)=>a[0]-b[0]);const nr=new Set(cand.slice(0,NMAX).map(a=>a[1]));
  for(const t of all){if(t.gone||treeShown&&!treeShown(t))continue;const m=nr.has(t)?mN[t.k]:mF[t.k];if(m.count>=m.instanceMatrix.count)continue;const n=m.count++,a=t.i*2.4,s=sin(a)*t.r,q=cos(a)*t.r,f=.88+.24*((t.i*.618)%1);m.instanceMatrix.array.set([q,0,-s,0,0,t.h,0,0,s,0,q,0,t.x,t.z,-t.y,1],n*16);m.instanceColor.array.set([t.c[0]*f*2.1,t.c[1]*f*2.1,t.c[2]*f*2.1],n*3)}
- for(const m of c){m.instanceMatrix.needsUpdate=m.instanceColor.needsUpdate=true}}
+ for(const m of c){m.instanceMatrix.needsUpdate=m.instanceColor.needsUpdate=true}undergrow()}
+// undergrowth: the stands of woods say how thick it is; the plants are made here, always the same ones in the same place,
+// and only around the camera. Within 45 m in some detail, then fewer and wider ones out to 220 m
+let brush=!!D.woods;const BUSH=[];
+const undergrow=(()=>{const none=()=>{};none.load=none;if(!D.woods)return none;
+ const U=2,un=Math.round(2*H/U),lev=new Uint8Array(un*un),{shrubs,trees,mixes}=D.woods;                     // per 2 m cell: mix, shrubs, short trees
+ // stands: [shrubs, short trees, mix, rings, id, free]; a later one goes over an earlier one, except where free(x, y) says not to
+ const load=stands=>{lev.fill(0);for(const[s,m,k,rings,,free]of stands){const v=64|k<<4|s<<2|m;let y0=1e9,y1=-1e9;for(const r of rings)for(let i=1;i<r.length;i+=2){y0=min(y0,r[i]);y1=max(y1,r[i])}
+  for(let j=max(0,Math.floor((y0+H)/U));j<=min(un-1,(y1+H)/U);j++){const y=-H+(j+.5)*U,x=[];for(const r of rings)for(let i=0,n=r.length;i<n;i+=2){const a=r[i+1],b=r[(i+3)%n];if(a>y!=b>y)x.push(r[i]+(y-a)/(b-a)*(r[(i+2)%n]-r[i]))}
+   x.sort((a,b)=>a-b);for(let i=1;i<x.length;i+=2)for(let c=max(0,Math.ceil((x[i-1]+H)/U-.5));c<un&&-H+(c+.5)*U<x[i];c++)if(!free||free(-H+(c+.5)*U,y))lev[j*un+c]=v}}};load(D.woods.stands);
+ const at=(x,y)=>{const i=Math.floor((x+H)/U),j=Math.floor((y+H)/U);return i<0||j<0||i>=un||j>=un?0:lev[j*un+i]};
+ const rnd=(i,j,k)=>{let h=Math.imul(i,374761393)^Math.imul(j,668265263)^Math.imul(k,1274126177);h=Math.imul(h^h>>>13,1103515245);return((h^h>>>16)>>>0)/4294967296};
+ // shapes, 1 high and 1 in radius: a leafy bush, a dwarf palm, a fern
+ const SH={bush:join([[.8,.3,.2,.05,.02],[.55,.34,.27,.42,.12],[.48,.32,.26,-.4,.22],[.5,.32,.26,.02,-.45],[.58,.3,.25,-.2,.42],[.66,.24,.22,-.18,-.2],[.26,.28,.26,.5,-.38],[.24,.26,.26,-.55,-.2]].map(([y,r,h,a,b],i)=>part(ico(i<2?1:0),y,r,h,0xffffff,a,b,.22))),fan:fan(11,5,.35,.3),fern:fan(9,3,.5,.12)},low=join([part(ico(0),.48,.85,.48,0xffffff)]);
+ const two=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),NN=2600,NF=9000,NT=1800,mesh=(g,mt,n)=>{const m=inst(g,n);m.material=mt;BUSH.push(m);return m};
+ const near_={bush:mesh(SH.bush,leaf,NN),fan:mesh(SH.fan,two,NN),fern:mesh(SH.fern,two,NN)},wide=mesh(low,leaf,NF),small=mesh(far[1],leaf,NT),young=mesh(near[1],leaf,300);
+ const set=(m,cap,x,y,r,h,a,c,f)=>{if(m.count>=cap)return;const n=m.count++,s=sin(a)*r,q=cos(a)*r;m.instanceMatrix.array.set([q,0,-s,0,0,h,0,0,s,0,q,0,x,earth(x,y)-.04,-y,1],n*16);m.instanceColor.array.set([c[0]*f*1.3,c[1]*f*1.3,c[2]*f*1.3],n*3)};
+ // one plant at most per cell of a grid, moved about inside its cell; nearest rings first, so a full list only thins the distance
+ const ring=(g,r0,r1,salt,f)=>{const I=Math.floor(P.x/g),J=Math.floor(P.y/g),n=Math.ceil(r1/g);for(let k=0;k<=n;k++)for(let i=-k;i<=k;i++)for(let j=-k;j<=k;j+=abs(i)==k?1:2*k||1){const a=I+i,b=J+j,x=(a+rnd(a,b,salt))*g,y=(b+rnd(a,b,salt+1))*g,d=hypot(x-P.x,y-P.y);if(d<r0||d>=r1)continue;const v=at(x,y);if(v)f(x,y,v,rnd(a,b,salt+2),rnd(a,b,salt+3),rnd(a,b,salt+4),d)}};
+ const pick=(k,u)=>{const l=mixes[k];for(const p of l)if((u-=p.share)<0)return p;return l[l.length-1]};
+ const grow=()=>{for(const m of BUSH)m.count=0;if(brush&&P.z<160+earth(P.x,P.y)){
+  ring(1.6,0,45,11,(x,y,v,p,q,s,d)=>{if(p>=shrubs[v>>2&3]*2.56||d<2.6)return;const k=pick(v>>4&3,q),h=k.h[0]+(k.h[1]-k.h[0])*s;set(near_[k.shape],NN,x,y,h*k.wide*(.85+.3*q),h,s*40,k.color,.8+.4*((q*7)%1))});
+  ring(3.2,45,220,31,(x,y,v,p,q,s)=>{if(p>=min(.95,shrubs[v>>2&3]*10.24*.6))return;const k=pick(v>>4&3,q),h=k.h[0]+(k.h[1]-k.h[0])*s;set(wide,NF,x,y,max(1,h*k.wide*1.5),h,s*40,k.color,.72+.3*((q*7)%1))});
+  ring(4.5,4,220,51,(x,y,v,p,q,s,d)=>{if(p>=trees[v&3]*20.25)return;const h=3+3*s;set(d<45?young:small,d<45?300:NT,x,y,.8+.35*h*q,h,s*40,[.31,.42,.2],.8+.3*q)})}
+  for(const m of BUSH)m.instanceMatrix.needsUpdate=m.instanceColor.needsUpdate=true};grow.load=load;return grow})();
 // flags
 {const pole=new T.CylinderGeometry(.03,.03,2.4,6),w=new T.MeshBasicMaterial({color:0xf5f2e6}),f=new T.MeshBasicMaterial({color:0xd0301d,side:T.DoubleSide}),fg=new T.PlaneGeometry(.75,.45),cup=new T.CircleGeometry(.08,16),bk=new T.MeshBasicMaterial({color:0x111111,polygonOffset:true,polygonOffsetFactor:-2});
  for(const[x,y]of Object.values(D.pins)){const z=gz(x,y),a=new T.Mesh(pole,w),b=new T.Mesh(fg,f),c=new T.Mesh(cup,bk);a.position.copy(V3(x,y,z+1.2));b.position.copy(V3(x+.39,y,z+2.15));c.rotation.x=-PI/2;c.position.copy(V3(x,y,z+.03));sc.add(a,b,c)}}
@@ -128,11 +161,13 @@ const mat=new T.MeshLambertMaterial({vertexColors:true}),boxes=(k,s)=>{const l=K
 return{KIND,mat,boxes}};
 
 // On the walking page: placed items and the edits kept on this phone, just to look at. Editing happens on the Edit page.
-{const X={"kinds": {"sign": {"name": "Tee sign", "size": [0.9, 0.15, 1.3]}, "washer": {"name": "Ball washer", "size": [0.35, 0.35, 1.15]}, "bench": {"name": "Bench", "size": [1.6, 0.6, 0.85]}, "trash": {"name": "Trash can", "size": [0.6, 0.6, 1.0]}, "cooler": {"name": "Water cooler", "size": [0.6, 0.6, 1.3]}, "yard": {"name": "Yardage marker", "size": [0.3, 0.3, 0.9]}, "rake": {"name": "Rake", "size": [0.6, 1.8, 0.1]}, "bollard": {"name": "Post or stake", "size": [0.15, 0.15, 0.9]}, "bell": {"name": "Bell", "size": [0.3, 0.3, 1.8]}, "other": {"name": "Something else", "size": [1.0, 1.0, 1.0]}}, "objects": {}, "half": 1.5},{boxes,mat}=Shapes(X.kinds),items={...X.objects},read=k=>{try{return JSON.parse(localStorage.getItem(k+'-'+D.course)||'null')?.changes||[]}catch{return[]}};
+{const X={"kinds": {"sign": {"name": "Tee sign", "size": [0.9, 0.15, 1.3]}, "washer": {"name": "Ball washer", "size": [0.35, 0.35, 1.15]}, "bench": {"name": "Bench", "size": [1.6, 0.6, 0.85]}, "trash": {"name": "Trash can", "size": [0.6, 0.6, 1.0]}, "cooler": {"name": "Water cooler", "size": [0.6, 0.6, 1.3]}, "yard": {"name": "Yardage marker", "size": [0.3, 0.3, 0.9]}, "rake": {"name": "Rake", "size": [0.6, 1.8, 0.1]}, "bollard": {"name": "Post or stake", "size": [0.15, 0.15, 0.9]}, "bell": {"name": "Bell", "size": [0.3, 0.3, 1.8]}, "other": {"name": "Something else", "size": [1.0, 1.0, 1.0]}}, "objects": {}, "half": 1.5},{boxes,mat}=Shapes(X.kinds),items={...X.objects},read=k=>{try{return JSON.parse(localStorage.getItem(""+k+'-'+D.course)||'null')?.changes||[]}catch{return[]}};
  if(true)for(const c of read('objects'))if(c.kind=='object')c.op=='remove'?delete items[c.id]:items[c.id]=c.item;
  // trees: spot says where one stands in the course as built
  if(true)for(const c of read('objects')){if(c.kind!='tree')continue;const o=c.item;let t=null,b=.4;if(c.spot)for(const q of all){if(q.bg)continue;const d=hypot(q.x-c.spot[0],q.y-c.spot[1]);if(d<b){b=d;t=q}}
-  if(o?.gone||!o&&c.id[0]=='n'){if(t)t.gone=true;continue}if(!t&&o&&o.x!=null&&o.h){all.push(asTree([o.x,o.y,o.h,o.r,earth(o.x,o.y),o.type=='evergreen'],all.length));continue}if(!t||!o)continue;const x=o.x??t.x,y=o.y??t.y;Object.assign(t,asTree([x,y,o.h??t.h,o.r??t.r,earth(x,y),o.type?o.type=='evergreen':t.c[0]<.33],t.i))}
+  if(o?.gone||!o&&c.id[0]=='n'){if(t)t.gone=true;continue}if(!t&&o&&o.x!=null&&o.h){all.push(asTree([o.x,o.y,o.h,o.r,earth(o.x,o.y),o.type=='evergreen',o.species],all.length));continue}if(!t||!o)continue;const x=o.x??t.x,y=o.y??t.y;Object.assign(t,asTree([x,y,o.h??t.h,o.r??t.r,earth(x,y),o.type?o.type=='evergreen':t.c[0]<.33,o.species??t.s],t.i))}
+ // stands of woods whose undergrowth was changed, and areas drawn by hand
+ if(true&&D.woods){const LV=['none','light','medium','thick'],W=D.woods;let l=W.stands,n=0;for(const c of read('objects')){if(c.kind!='woods')continue;n++;const o=c.item,v=o&&[LV.indexOf(o.shrubs),LV.indexOf(o.short_trees),o.mix?W.ids.indexOf(o.mix):W.mix];l=c.id[0]=='w'?l.filter(s=>s[4]!=c.id).concat(o?.line?[[...v,[o.line.flat()],c.id]]:[]):o?l.map(s=>s[4]==c.id?[...v,s[3],s[4]]:s):l}if(n)undergrow.load(l)}
  for(const i of Object.values(items)){if(!X.kinds[i?.type])continue;const m=new T.Mesh(boxes(i.type,i.size||X.kinds[i.type].size),mat);m.position.copy(V3(i.x,i.y,gz(i.x,i.y)+(i.up||0)));m.rotation.y=-i.facing*PI/180;sc.add(m)}
  const f=D.lat0*PI/180,q=1-.00669438002*sin(f)**2,kx=PI/180*6378137/Math.sqrt(q)*cos(f),ky=PI/180*6378137*(1-.00669438002)/q**1.5,p=[];
  if(true)for(const c of read('edit')){if(!c.line)continue;const l=c.line.map(([a,b])=>[(a-D.lon0)*kx,(b-D.lat0)*ky]);let o=null;for(let i=1;i<l.length;i++){const a=l[i-1],b=l[i],L=hypot(b[0]-a[0],b[1]-a[1]),n=Math.ceil(L/2.5);if(!L)continue;const nx=-(b[1]-a[1])/L*X.half,ny=(b[0]-a[0])/L*X.half;for(let k=0;k<=n;k++){const x=a[0]+(b[0]-a[0])*k/n,y=a[1]+(b[1]-a[1])*k/n,q=[[x+nx,y+ny],[x-nx,y-ny]].map(([x,y])=>[x,gz(x,y)+.05,-y]);if(o)p.push(...o[0],...o[1],...q[0],...q[0],...o[1],...q[1]);o=q}}}
@@ -187,19 +222,21 @@ async function startLive(){leave();move=null;stopLive();live={yaw:null,o:null,ab
   e=>{if(!live)return;if(e.code==1){stopLive();say('Location is turned off for this page. Allow it in your browser settings.',6000)}else say('Still looking for your position',5000)},{enableHighAccuracy:true,maximumAge:2000,timeout:20000});
  try{lock=await navigator.wakeLock?.request('screen')}catch{}}
 if(canGps){$('me').hidden=false;$('me').onclick=()=>live?(stopLive(),say('Stopped following you')):startLive()}
+if(brush){$('ub').hidden=false;$('ub').onclick=()=>{brush=!brush;$('ub').setAttribute('aria-pressed',brush);plant(true)}}
 // The row of tabs at the top of every course page. me: which page this is; modes: the pages this course has; where(): the hole,
 // and the spot when the view is close enough to have one; busy(): a reason to stay, for example an item not placed yet.
-const Tabs=(me,modes,where,busy)=>{const M={log:['Log','',"Field log"],walk:['Walk','3d/','Walk the course in 3D'],edit:['Edit','edit/','Edit the course in 2D or 3D: checklist, items and cart paths']},up=me=='log'?'':'../';
+// home: the way from this page to the folder with the field log, which a try-out borrows from the real course.
+const Tabs=(me,modes,where,busy,home='../')=>{const M={log:['Log','',"Field log"],walk:['Walk','3d/','Walk the course in 3D'],edit:['Edit','edit/','Edit the course in 2D or 3D: checklist, items and cart paths']},to=k=>((me=='log'?'':k=='log'?home:'../')+M[k][1])||'./';
  const css=document.createElement('style'),bar=document.createElement('div');css.textContent=`:root{--top:calc(48px + env(safe-area-inset-top,0px))}#modes{box-sizing:border-box;height:var(--top);padding:env(safe-area-inset-top,0px) 6px 0;display:flex;background:#12241a;z-index:5;flex:none}#modes a{flex:1;display:grid;place-items:center;color:#d5e2d9;text-decoration:none;font:600 17px/1 "Barlow Semi Condensed",system-ui,sans-serif;border-radius:8px 8px 0 0;margin-top:6px;-webkit-user-select:none;user-select:none}#modes a[aria-current]{background:#fff;color:#12241a}#modes a:focus-visible{outline:3px solid #ffb52e;outline-offset:-4px}`+(me=='log'?'':'#modes{position:fixed;top:0;left:0;right:0}');
  bar.id='modes';bar.setAttribute('role','navigation');bar.setAttribute('aria-label','Pages of this course');
- for(const k of modes){const a=document.createElement('a');a.textContent=M[k][0];a.setAttribute('aria-label',M[k][2]);a.href=k==me?'#':up+M[k][1]||'./';if(k==me)a.setAttribute('aria-current','page');
-  a.onclick=e=>{e.preventDefault();if(k==me||busy?.())return;const w=where();location.href=(up+M[k][1]||'./')+'#h'+w.hole+(w.x==null?'':`_${w.x.toFixed(1)}_${w.y.toFixed(1)}`)};bar.append(a)}
+ for(const k of modes){const a=document.createElement('a');a.textContent=M[k][0];a.setAttribute('aria-label',M[k][2]);a.href=k==me?'#':to(k);if(k==me)a.setAttribute('aria-current','page');
+  a.onclick=e=>{e.preventDefault();if(k==me||busy?.())return;const w=where();location.href=to(k)+'#h'+w.hole+(w.x==null?'':`_${w.x.toFixed(1)}_${w.y.toFixed(1)}`)};bar.append(a)}
  document.head.append(css);document.body.prepend(bar)};
 // where another page sent us, once: a reload stays where you are by then
 const sentTo=()=>{const q=/^#h(\d+)(?:_(-?[\d.]+)_(-?[\d.]+))?$/.exec(location.hash);if(!q)return null;try{history.replaceState(null,'',location.pathname+location.search)}catch{}return{hole:+q[1],x:q[2]==null?null:+q[2],y:q[3]==null?null:+q[3]}};
 
-if(true)Tabs('walk',["log", "walk", "edit"],()=>({hole,...(max(abs(P.x),abs(P.y))<H-5?{x:P.x,y:P.y}:{})}));
-if(true&&'serviceWorker'in navigator)navigator.serviceWorker.register('../../sw.js').catch(()=>{});
+if(true)Tabs('walk',["log", "walk", "edit"],()=>({hole,...(max(abs(P.x),abs(P.y))<H-5?{x:P.x,y:P.y}:{})}),null,"../");
+if(true&&'serviceWorker'in navigator)navigator.serviceWorker.register("../"+'../sw.js').catch(()=>{});
 
 // photos: each one carries the camera position and direction found when it was lined up
 let shots=[],cones=[];const cone=new T.ConeGeometry(.35,1,4),cm=new T.MeshBasicMaterial({color:0xffb52e});
@@ -230,7 +267,7 @@ function frame(t){requestAnimationFrame(frame);if(document.hidden){t0=t;return}c
  if(t-lt>150){lt=t;const v=log(max(1.7,P.alt)/1.7)/log(700/1.7),b=$('lift').clientHeight-44;$('bead').style.top=b*(1-v)+'px';const g=D.pins[hole],yd=Math.round(hypot(g[0]-P.x,g[1]-P.y)*1.0936);$('tall').textContent=`${Math.round(P.alt*3.281)} ft up · ${yd} yd to pin`;$('lift').setAttribute('aria-valuenow',Math.round(v*100));$('lift').setAttribute('aria-valuetext',Math.round(P.alt*3.281)+' feet up')}
  R.render(sc,cam);if(++frames>20&&dpr>1){slow=slow*.95+dt*.05;if(frames>90&&slow>.034){dpr=max(1,dpr-.5);R.setPixelRatio(dpr);W=0;frames=0}}}
 const start=()=>{try{hole=min(nH,max(1,+localStorage.getItem('scene-'+D.course)||1))}catch{}const t=true?sentTo():null,q=t&&[0,t.hole,t.x,t.y];if(q&&D.holes[q[1]])hole=+q[1];label();Object.assign(P,at.tee());if(q&&q[2]!=null&&max(abs(q[2]),abs(q[3]))<H-5){P.x=+q[2];P.y=+q[3];const g=D.pins[hole];P.a=atan2(g[1]-P.y,g[0]-P.x)}eye();$('wait').hidden=true;tools();say(canGps?'Drag to look, use the circle to move. At the course, tap Me to drop in where you stand.':'Drag to look, use the circle to move, double-tap to go somewhere.',7000);requestAnimationFrame(t=>{t0=t;frame(t)})};
-const im=new Image();im.onload=()=>{tex.image=im;tex.needsUpdate=true;start()};im.onerror=()=>fail('The ground picture did not load. Reload to try again.');im.src='ground.webp?v=f2135fefd5';
+const im=new Image();im.onload=()=>{tex.image=im;tex.needsUpdate=true;start()};im.onerror=()=>fail('The ground picture did not load. Reload to try again.');im.src='ground.webp?v=c09f1bd540';
 };
 setTimeout(boot,30);
 }

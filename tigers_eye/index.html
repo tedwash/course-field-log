@@ -334,14 +334,15 @@ if(!window.claude&&isSecureContext&&navigator.mediaDevices?.getUserMedia&&M.grou
   const id=Object.keys(S.logs).find(k=>!old.has(k));try{const b=await blob.arrayBuffer();await pdo('readwrite',o=>o.put(b,id));tell(lined?`Photo saved with ${trees.length} trees. Lined up in ${Math.round((lined-opened)/1000)} seconds.`:'Photo saved, but nothing was lined up.',4000)}catch{S.logs[id].deleted=true;keep();ui();tell('No room left for photos. Save the file first.',5000)}}
 }
 if(!window.claude&&location.protocol.startsWith('http')&&'serviceWorker'in navigator)navigator.serviceWorker.register('../sw.js').catch(()=>{});
-const AHEAD=["3d/", "3d/three.min.js", "3d/data.js?v=f2135fefd5", "3d/ground.webp?v=f2135fefd5", "edit/", "3d/planks.jpg?v=f2135fefd5"];
+const AHEAD=["3d/", "3d/three.min.js", "3d/data.js?v=c09f1bd540", "3d/ground.webp?v=c09f1bd540", "edit/", "3d/planks.jpg?v=c09f1bd540"];
 // The row of tabs at the top of every course page. me: which page this is; modes: the pages this course has; where(): the hole,
 // and the spot when the view is close enough to have one; busy(): a reason to stay, for example an item not placed yet.
-const Tabs=(me,modes,where,busy)=>{const M={log:['Log','',"Field log"],walk:['Walk','3d/','Walk the course in 3D'],edit:['Edit','edit/','Edit the course in 2D or 3D: checklist, items and cart paths']},up=me=='log'?'':'../';
+// home: the way from this page to the folder with the field log, which a try-out borrows from the real course.
+const Tabs=(me,modes,where,busy,home='../')=>{const M={log:['Log','',"Field log"],walk:['Walk','3d/','Walk the course in 3D'],edit:['Edit','edit/','Edit the course in 2D or 3D: checklist, items and cart paths']},to=k=>((me=='log'?'':k=='log'?home:'../')+M[k][1])||'./';
  const css=document.createElement('style'),bar=document.createElement('div');css.textContent=`:root{--top:calc(48px + env(safe-area-inset-top,0px))}#modes{box-sizing:border-box;height:var(--top);padding:env(safe-area-inset-top,0px) 6px 0;display:flex;background:#12241a;z-index:5;flex:none}#modes a{flex:1;display:grid;place-items:center;color:#d5e2d9;text-decoration:none;font:600 17px/1 "Barlow Semi Condensed",system-ui,sans-serif;border-radius:8px 8px 0 0;margin-top:6px;-webkit-user-select:none;user-select:none}#modes a[aria-current]{background:#fff;color:#12241a}#modes a:focus-visible{outline:3px solid #ffb52e;outline-offset:-4px}`+(me=='log'?'':'#modes{position:fixed;top:0;left:0;right:0}');
  bar.id='modes';bar.setAttribute('role','navigation');bar.setAttribute('aria-label','Pages of this course');
- for(const k of modes){const a=document.createElement('a');a.textContent=M[k][0];a.setAttribute('aria-label',M[k][2]);a.href=k==me?'#':up+M[k][1]||'./';if(k==me)a.setAttribute('aria-current','page');
-  a.onclick=e=>{e.preventDefault();if(k==me||busy?.())return;const w=where();location.href=(up+M[k][1]||'./')+'#h'+w.hole+(w.x==null?'':`_${w.x.toFixed(1)}_${w.y.toFixed(1)}`)};bar.append(a)}
+ for(const k of modes){const a=document.createElement('a');a.textContent=M[k][0];a.setAttribute('aria-label',M[k][2]);a.href=k==me?'#':to(k);if(k==me)a.setAttribute('aria-current','page');
+  a.onclick=e=>{e.preventDefault();if(k==me||busy?.())return;const w=where();location.href=to(k)+'#h'+w.hole+(w.x==null?'':`_${w.x.toFixed(1)}_${w.y.toFixed(1)}`)};bar.append(a)}
  document.head.append(css);document.body.prepend(bar)};
 // where another page sent us, once: a reload stays where you are by then
 const sentTo=()=>{const q=/^#h(\d+)(?:_(-?[\d.]+)_(-?[\d.]+))?$/.exec(location.hash);if(!q)return null;try{history.replaceState(null,'',location.pathname+location.search)}catch{}return{hole:+q[1],x:q[2]==null?null:+q[2],y:q[3]==null?null:+q[3]}};
