@@ -334,8 +334,8 @@ if(!window.claude&&isSecureContext&&navigator.mediaDevices?.getUserMedia&&M.grou
   const id=Object.keys(S.logs).find(k=>!old.has(k));try{const b=await blob.arrayBuffer();await pdo('readwrite',o=>o.put(b,id));tell(lined?`Photo saved with ${trees.length} trees. Lined up in ${Math.round((lined-opened)/1000)} seconds.`:'Photo saved, but nothing was lined up.',4000)}catch{S.logs[id].deleted=true;keep();ui();tell('No room left for photos. Save the file first.',5000)}}
 }
 if(!window.claude&&location.protocol.startsWith('http')&&'serviceWorker'in navigator)navigator.serviceWorker.register('../sw.js').catch(()=>{});
-const AHEAD=["3d/", "3d/three.min.js", "3d/data.js?v=6a4106c162", "3d/ground.webp?v=6a4106c162", "edit/", "3d/planks.jpg?v=6a4106c162"];
-if(!window.claude&&AHEAD.length){$('to3d').hidden=false;$('toed').hidden=false;$('toed').onclick=()=>{location.href='edit/#h'+S.hole};$('to3d').onclick=()=>{const q=S.pin||(me&&Date.now()-me.t<60000&&Math.max(Math.abs(me.x),Math.abs(me.y))<M.half?[me.x,me.y]:null);location.href='3d/#h'+S.hole+(q?`_${q[0].toFixed(1)}_${q[1].toFixed(1)}`:'')};
+const AHEAD=["3d/", "3d/three.min.js", "3d/data.js?v=6a4106c162", "3d/ground.webp?v=6a4106c162", "edit/", "place/", "3d/planks.jpg?v=6a4106c162"];
+if(!window.claude&&AHEAD.length){$('to3d').hidden=false;$('toed').hidden=!AHEAD.includes('edit/');$('toed').onclick=()=>{location.href='edit/#h'+S.hole};$('to3d').onclick=()=>{const q=S.pin||(me&&Date.now()-me.t<60000&&Math.max(Math.abs(me.x),Math.abs(me.y))<M.half?[me.x,me.y]:null);location.href='3d/#h'+S.hole+(q?`_${q[0].toFixed(1)}_${q[1].toFixed(1)}`:'')};
  navigator.serviceWorker?.ready.then(()=>setTimeout(()=>{if(!navigator.connection?.saveData)AHEAD.reduce((p,u)=>p.then(()=>fetch(u)).catch(()=>{}),Promise.resolve())},4000))}
 const ro=new ResizeObserver(()=>{fit();if(S.tab=='slope')green()});ro.observe(mp);
 ui();fit();if(S.tab=='slope')green();connect();
