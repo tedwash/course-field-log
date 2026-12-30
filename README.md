@@ -1,7 +1,7 @@
 # Course field log
 
 A phone site for logging what's on a golf course (signs, benches, trees, green slopes, cart paths) on a map of each hole, walking the course in 3D, and correcting cart paths over an aerial photo. At the course, "Me" in the 3D view follows your position.
-Entries stay on the phone until you save the file. Nothing is sent anywhere.
+Entries stay on the phone until you save the file. On a host with the photo backup, photos are also copied to the site's own storage, behind its login. Nothing else is sent anywhere.
 
 Each course is one folder. The front page lists them.
 

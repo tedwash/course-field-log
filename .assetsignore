@@ -1,0 +1,8 @@
+# Files in this folder that are not part of the site
+.*
+/cloudflare/
+/node_modules/
+/wrangler.jsonc
+/package.json
+/package-lock.json
+/README.md
