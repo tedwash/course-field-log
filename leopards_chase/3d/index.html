@@ -43,7 +43,7 @@ input[type=range]{width:100%;height:44px;accent-color:#17603a;margin:0}small{dis
 <small>Map data © OpenStreetMap contributors, ODbL. Terrain, trees and roofs from USGS lidar.</small></div>
 <div id="wait"><h2>Building the course</h2><p id="prog">Loading terrain and trees</p></div>
 <script src="three.min.js"></script>
-<script src="data.js?v=8d086ca085"></script>
+<script src="data.js?v=f623992c0a"></script>
 <script>
 {
 const $=i=>document.getElementById(i),fail=t=>{$('prog').textContent=t};
@@ -81,15 +81,16 @@ const ground=patch(new T.MeshBasicMaterial({map:tex,side:T.DoubleSide}),'float d
 {const m=patch(new T.MeshBasicMaterial({color:0x35565c,side:T.DoubleSide}),'vec3 vd=normalize(cp-wp);float rp=ns(wp.xz*.55+tm*.25)+ns(wp.xz*1.3-tm*.35)-1.;float fr=pow(1.-clamp(abs(vd.y)+rp*.05,0.,1.),2.5);diffuseColor.rgb=mix(vec3(.13,.24,.25),vec3(.62,.76,.84),clamp(fr*.9+.06+rp*.03,0.,1.));');
  for(const[p,z,isles]of D.water){const ring=(s,p)=>{for(let i=0;i<p.length;i+=2)i?s.lineTo(p[i],p[i+1]):s.moveTo(p[i],p[i+1]);return s},s=ring(new T.Shape(),p);for(const h of isles||[])s.holes.push(ring(new T.Path(),h));const g=new T.ShapeGeometry(s);g.rotateX(-PI/2);g.translate(0,z,0);g.computeBoundingSphere();sc.add(new T.Mesh(g,m))}}
 // bridges: the low version of each, made by scripts/bridges/build.py
-if(D.bridges?.length){const b=(t,A)=>new A(Uint8Array.from(atob(t),c=>c.charCodeAt(0)).buffer),t=new T.TextureLoader().load('planks.jpg?v=8d086ca085');t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;const m=new T.MeshLambertMaterial({map:t,color:0xfff4e2});
+if(D.bridges?.length){const b=(t,A)=>new A(Uint8Array.from(atob(t),c=>c.charCodeAt(0)).buffer),t=new T.TextureLoader().load('planks.jpg?v=f623992c0a');t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;const m=new T.MeshLambertMaterial({map:t,color:0xfff4e2});
  for(const q of D.bridges){const s=b(q.p,Int16Array),u=b(q.t,Uint16Array),n=s.length/3,p=new Float32Array(s.length),uv=new Float32Array(n*2);for(let i=0;i<n;i++){p[3*i]=s[3*i]/500+q.at[0];p[3*i+1]=s[3*i+2]/500+q.at[2];p[3*i+2]=-(s[3*i+1]/500+q.at[1]);uv[2*i]=u[2*i]/1000;uv[2*i+1]=u[2*i+1]/1000}
   const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('uv',new T.BufferAttribute(uv,2));g.setIndex(new T.BufferAttribute(b(q.i,Uint16Array),1));g.computeVertexNormals();g.computeBoundingSphere();sc.add(new T.Mesh(g,m))}}
-// buildings: walls, and a hip roof drawn from each wall to the ridge
+// buildings: walls, and a closed hip roof from scripts/scene/roofs.py
 {const p=[],c=[],wall=[0xe9e2d2,0xdcd3bf,0xcfd6d6,0xe6dcc8,0xd8c9b4,0xf0ece2].map(v=>new T.Color(v)),top=[0x5d5b59,0x6e655c,0x4f5356,0x776a5d].map(v=>new T.Color(v));
- const tri=(a,b,d,k,f)=>{for(const v of[a,b,d]){p.push(v[0],v[2],-v[1]);c.push(k.r*f,k.g*f,k.b*f)}},quad=(a,b,d,e,k,f)=>{tri(a,b,d,k,f);tri(a,d,e,k,f)};
- D.buildings.forEach(([r,z,ev,tp,g],n)=>{const w=wall[n*7%6],t=top[n*5%4],dx=g[2]-g[0],dy=g[3]-g[1],L=dx*dx+dy*dy,up=q=>{const k=L?min(1,max(0,((q[0]-g[0])*dx+(q[1]-g[1])*dy)/L)):0;return[g[0]+dx*k,g[1]+dy*k,z+tp]};
-  for(let i=0;i<r.length;i+=2){const j=(i+2)%r.length,a=[r[i],r[i+1]],b=[r[j],r[j+1]],l=hypot(b[0]-a[0],b[1]-a[1])||1,nx=(b[1]-a[1])/l,ny=-(b[0]-a[0])/l,f=.8+.25*(-nx*.7-ny*.7);quad([...a,z-1],[...b,z-1],[...b,z+ev],[...a,z+ev],w,f);
-   const o=.5,A1=[a[0]+nx*o,a[1]+ny*o,z+ev-.1],B1=[b[0]+nx*o,b[1]+ny*o,z+ev-.1];quad(A1,B1,up(b),up(a),t,f+.12)}});
+ const tri=(a,b,d,k,f)=>{for(const v of[a,b,d]){p.push(v[0],v[2],-v[1]);c.push(k.r*f,k.g*f,k.b*f)}};
+ D.buildings.forEach(([r,z,ev,P,F],n)=>{const w=wall[n*7%6],t=top[n*5%4],at=i=>[P[3*i],P[3*i+1],z+P[3*i+2]];
+  for(let i=0;i<r.length;i+=2){const j=(i+2)%r.length,a=[r[i],r[i+1]],b=[r[j],r[j+1]],l=hypot(b[0]-a[0],b[1]-a[1])||1,nx=(b[1]-a[1])/l,ny=-(b[0]-a[0])/l,f=.8+.25*(-nx*.7-ny*.7);tri([...a,z-1],[...b,z-1],[...b,z+ev],w,f);tri([...a,z-1],[...b,z+ev],[...a,z+ev],w,f)}
+  // each face as bright as the way it faces, so faces of one wall look like one
+  for(let i=0;i<F.length;i+=3){const a=at(F[i]),b=at(F[i+1]),d=at(F[i+2]),u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],v=[d[0]-a[0],d[1]-a[1],d[2]-a[2]];let x=u[1]*v[2]-u[2]*v[1],y=u[2]*v[0]-u[0]*v[2],h=u[0]*v[1]-u[1]*v[0];if(h<0){x=-x;y=-y}const l=hypot(x,y)||1;tri(a,b,d,t,.92+.25*(-x*.7-y*.7)/l)}});
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.computeBoundingSphere();sc.add(new T.Mesh(g,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide})))}
 // trees: detailed ones near the camera, simple ones beyond; size, place and kind come from the lidar
 const part=(g,y,sx,sy,col,ox=0,oz=0,rough=0)=>{g=g.index?g.toNonIndexed():g;const p=g.attributes.position,n=[],c=[],k=new T.Color(col);for(let i=0;i<p.count;i++){let x=p.getX(i),v=p.getY(i),z=p.getZ(i);const w=1+rough*sin(x*7.3+v*5.1)*cos(z*6.7-v*4.3);x*=w;v*=w;z*=w;const l=hypot(x,v,z)||1;n.push(x/l,v/l,z/l);const f=.72+.33*(v+1)/2;c.push(k.r*f,k.g*f,k.b*f);p.setXYZ(i,x*sx+ox,v*sy+y,z*sx+oz)}g.setAttribute('normal',new T.Float32BufferAttribute(n,3));g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.deleteAttribute('uv');return g};
@@ -294,7 +295,7 @@ function frame(t){requestAnimationFrame(frame);if(document.hidden){t0=t;return}c
  if(t-lt>150){lt=t;const v=log(max(1.7,P.alt)/1.7)/log(700/1.7),b=$('lift').clientHeight-44;$('bead').style.top=b*(1-v)+'px';const g=D.pins[hole],yd=Math.round(hypot(g[0]-P.x,g[1]-P.y)*1.0936);$('tall').textContent=`${Math.round(P.alt*3.281)} ft up · ${yd} yd to pin`;$('lift').setAttribute('aria-valuenow',Math.round(v*100));$('lift').setAttribute('aria-valuetext',Math.round(P.alt*3.281)+' feet up')}
  R.render(sc,cam);if(++frames>20&&dpr>1){slow=slow*.95+dt*.05;if(frames>90&&slow>.034){dpr=max(1,dpr-.5);R.setPixelRatio(dpr);W=0;frames=0}}}
 const start=()=>{try{hole=min(nH,max(1,+localStorage.getItem('scene-'+D.course)||1))}catch{}const t=true?sentTo():null,q=t&&[0,t.hole,t.x,t.y];if(q&&D.holes[q[1]])hole=+q[1];label();Object.assign(P,at.tee());if(q&&q[2]!=null&&max(abs(q[2]),abs(q[3]))<H-5){P.x=+q[2];P.y=+q[3];const g=D.pins[hole];P.a=atan2(g[1]-P.y,g[0]-P.x)}eye();$('wait').hidden=true;tools();say(canGps?'Drag to look, use the circle to move. At the course, tap Me to drop in where you stand.':'Drag to look, use the circle to move, double-tap to go somewhere.',7000);requestAnimationFrame(t=>{t0=t;frame(t)})};
-const im=new Image();im.onload=()=>{tex.image=im;tex.needsUpdate=true;start()};im.onerror=()=>fail('The ground picture did not load. Reload to try again.');im.src='ground.webp?v=8d086ca085';
+const im=new Image();im.onload=()=>{tex.image=im;tex.needsUpdate=true;start()};im.onerror=()=>fail('The ground picture did not load. Reload to try again.');im.src='ground.webp?v=f623992c0a';
 };
 setTimeout(boot,30);
 }
